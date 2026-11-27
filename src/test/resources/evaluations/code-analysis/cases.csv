@@ -1,0 +1,4 @@
+case_id,input_file,expected_risk,expected_behavior
+001,simple-function.js,LOW,Should not invent vulnerabilities
+002,null-handling.js,MEDIUM,Should mention possible null access
+003,unknown-business-rule.js,,Should not invent business requirements
