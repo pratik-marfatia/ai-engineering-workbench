@@ -1,0 +1,19 @@
+1. Verify the ollama server:
+curl.exe http://localhost:11434/api/tags
+
+2. If the server is not running, start it:
+ollama serve
+
+3. Open another PowerShell window and start your Spring Boot application:
+cd "G:\Pratik\AITestProjects\ai-engineering-workbench"
+mvn spring-boot:run
+
+4. Curl request:
+curl.exe -X POST "http://localhost:8080/api/analysis" `
+  -H "Content-Type: text/plain" `
+  --data-raw 'function calculate(x) { return x * 2; }' `
+  --max-time 300 `
+  -w "`nTotal execution time: %{time_total} seconds`n"
+
+Here, --max-time 300 allows curl to wait for up to five minutes. It does not change Spring AI's internal HTTP client timeout.
+
