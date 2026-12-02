@@ -21,26 +21,77 @@ public class SpringAiCodeAnalysisGenerator {
 
     public String analyze(String sourceCode) {
         System.out.println("Inside analyze method. code: " + sourceCode);
-        return chatClient.prompt()
-                .user("Analyze the following code:\n" + sourceCode)
-                .call()
-                .content();
-    }
-
-    public String testInference(String sourceCode) {
 
         long start = System.currentTimeMillis();
 
         try {
             return chatClient.prompt()
-                    .user(sourceCode)
+                    .system("""
+                            You are a senior software code reviewer.
+                            Analyze the supplied source code.
+
+                            Rules:
+                            - Do not invent business requirements.
+                            - Identify issues supported by the source code.
+                            - Distinguish assumptions from facts.
+                            - Keep findings and recommendations concise.
+                            - Return no more than 3 findings.
+                            - Return no more than 3 recommendations.
+                            - Return exactly one valid JSON object, with no prose,
+                              Markdown, or code fences.
+                            - Use this schema: {"summary":"...","riskLevel":"LOW|MEDIUM|HIGH",
+                              "findings":["..."],"recommendations":["..."],
+                              "requiresHumanReview":false}.
+                            """)
+                    .user("Analyze this source code:\n" + sourceCode)
+//                    .options(OpenAiChatOptions.builder()
+//                            .model("qwen2.5-coder:1.5b")
+//                            .maxTokens(400)
+//                            .temperature(0.2)
+//                            .build())
+                    .call()
+                    .content();
+//                    .entity(CodeAnalysis.class);
+        } finally {
+            System.out.println("Inference duration: "
+                    + (System.currentTimeMillis() - start)
+                    + " ms");
+        }
+
+    }
+
+    public CodeAnalysis testInference(String sourceCode) {
+
+        long start = System.currentTimeMillis();
+
+        try {
+            return chatClient.prompt()
+                    .system("""
+                            You are a senior software code reviewer.
+                            Analyze the supplied source code.
+
+                            Rules:
+                            - Do not invent business requirements.
+                            - Identify issues supported by the source code.
+                            - Distinguish assumptions from facts.
+                            - Keep findings and recommendations concise.
+                            - Return no more than 3 findings.
+                            - Return no more than 3 recommendations.
+                            - Return exactly one valid JSON object, with no prose,
+                              Markdown, or code fences.
+                            - Use this schema: {"summary":"...","riskLevel":"LOW|MEDIUM|HIGH",
+                              "findings":["..."],"recommendations":["..."],
+                              "requiresHumanReview":false}.
+                            """)
+                    .user("Analyze this source code:\n" + sourceCode)
                     .options(OpenAiChatOptions.builder()
                             .model("qwen2.5-coder:1.5b")
-                            .maxTokens(100)
+                            .maxTokens(400)
                             .temperature(0.2)
                             .build())
                     .call()
-                    .content();
+//                    .content();
+                    .entity(CodeAnalysis.class);
         } finally {
             System.out.println("Inference duration: "
                     + (System.currentTimeMillis() - start)
