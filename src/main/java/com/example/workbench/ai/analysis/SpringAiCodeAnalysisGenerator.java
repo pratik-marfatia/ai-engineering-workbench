@@ -1,11 +1,15 @@
 package com.example.workbench.ai.analysis;
+import com.example.workbench.model.CodeAnalysis;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 @Component
-public class SpringAiCodeAnalysisGenerator {
+@Profile("!mock")
+public class SpringAiCodeAnalysisGenerator
+        implements CodeAnalysisGenerator {
 
     private final ChatClient chatClient;
 
@@ -17,6 +21,11 @@ public class SpringAiCodeAnalysisGenerator {
                 + chatModel.getDefaultOptions().getModel());
 
         this.chatClient = builder.build();
+    }
+
+    @Override
+    public CodeAnalysis generate(String sourceCode) {
+                return testInference(sourceCode);
     }
 
     public String analyze(String sourceCode) {

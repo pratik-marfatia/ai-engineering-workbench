@@ -1,35 +1,35 @@
- spring:
-   application:
-     name: ai-engineering-workbench
-   main:
-     allow-bean-definition-overriding: true
+spring:
+  application:
+   name: ai-engineering-workbench
+  main:
+    allow-bean-definition-overriding: true
 
-   ai:
-     openai:
-       api-key: ${SPRING_AI_OPENAI_API_KEY}
-       chat:
-         options:
-           model: ${SPRING_AI_OPENAI_CHAT_OPTIONS_MODEL:gpt-4.1-mini}
-           temperature: 0.2
-     retry:
-       max-attempts: 1
+#   ai:
+#     openai:
+#       api-key: ${SPRING_AI_OPENAI_API_KEY}
+#       chat:
+#         options:
+#           model: ${SPRING_AI_OPENAI_CHAT_OPTIONS_MODEL:gpt-4.1-mini}
+#           temperature: 0.2
+#     retry:
+#       max-attempts: 1
 
- workbench:
-   ai:
-     prompt-version: v1
-     # Configure your model provider and timeout explicitly when integrating Spring AI.
+# workbench:
+#   ai:
+#     prompt-version: v1
+#     # Configure your model provider and timeout explicitly when integrating Spring AI.
 
 
 #spring:
-#  ai:
-#    openai:
-#      api-key: ollama
-#      base-url: http://localhost:11434
-#      chat:
-#        completions-path: /v1/chat/completions
-#        options:
-#          model: qwen2.5-coder:1.5b
-#          temperature: 0.2
-#          max-tokens: 100
-#    retry:
-#      max-attempts: 1
+  ai:
+    openai:
+      api-key: ollama
+      base-url: http://localhost:11434
+      chat:
+        completions-path: /v1/chat/completions
+        options:
+          model: qwen2.5-coder:1.5b
+          temperature: 0.2
+          max-tokens: 400
+    retry:
+      max-attempts: 1

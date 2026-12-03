@@ -1,3 +1,3 @@
-package com.example.workbench.ai.analysis;
+package com.example.workbench.model;
 
 public enum RiskLevel { LOW, MEDIUM, HIGH }

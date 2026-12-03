@@ -1,4 +1,4 @@
-package com.example.workbench.common.exception;
+package com.example.workbench.exception;
 
 public class ModelOutputValidationException extends RuntimeException {
     public ModelOutputValidationException(String message) { super(message); }

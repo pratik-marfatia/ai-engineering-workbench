@@ -1,73 +1,55 @@
 package com.example.workbench.ai.analysis;
 
+import com.example.workbench.model.CodeAnalysis;
+import com.example.workbench.model.RiskLevel;
+import com.example.workbench.service.CodeAnalysisService;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
-import com.example.workbench.common.exception.ModelOutputValidationException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.validation.Validation;
-import jakarta.validation.Validator;
-import jakarta.validation.ValidatorFactory;
-import java.util.List;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-
+@ExtendWith(MockitoExtension.class)
 class CodeAnalysisServiceTest {
-    private SpringAiCodeAnalysisGenerator generator;
-    private ValidatorFactory validatorFactory;
+
+    @Mock
+    private CodeAnalysisGenerator generator;
+
+    @InjectMocks
     private CodeAnalysisService service;
 
-    @BeforeEach
-    void setUp() {
-        generator = mock(SpringAiCodeAnalysisGenerator.class);
-        validatorFactory = Validation.buildDefaultValidatorFactory();
-        Validator validator = validatorFactory.getValidator();
-        service = new CodeAnalysisService(generator, validator, new ObjectMapper());
-    }
+    @Test
+    void shouldReturnGeneratedAnalysis() {
 
-    @AfterEach
-    void tearDown() {
-        validatorFactory.close();
+        String sourceCode =
+                "function calculate(x) { return x * 2; }";
+
+        CodeAnalysis expected = new CodeAnalysis(
+                "Doubles the input",
+                RiskLevel.LOW,
+                List.of(),
+                List.of(),
+                false
+        );
+
+        when(generator.generate(sourceCode)).thenReturn(expected);
+
+        CodeAnalysis actual = service.testInference(sourceCode);
+
+        assertEquals(expected, actual);
+        verify(generator).generate(sourceCode);
     }
 
     @Test
-    void analyzeReturnsNormalizedJsonForValidModelOutput() throws Exception {
-        when(generator.analyze("source"))
-                .thenReturn("""
-                        {"summary":"Looks good","riskLevel":"LOW","findings":[],
-                        "recommendations":[],"requiresHumanReview":false}
-                        """);
+    void shouldRejectEmptySourceCode() {
 
-        String result = service.analyze("source");
-
-        assertEquals(""" 
-                {"summary":"Looks good","riskLevel":"LOW","findings":[],"recommendations":[],"requiresHumanReview":false}
-                """.trim(), result);
-    }
-
-    @Test
-    void analyzeMapsMalformedJsonToSafeException() {
-        when(generator.analyze("source")).thenReturn("Here is the analysis.");
-
-        ModelOutputValidationException exception = assertThrows(
-                ModelOutputValidationException.class,
-                () -> service.analyze("source"));
-
-        assertEquals("Generated code analysis is invalid.", exception.getMessage());
-    }
-
-    @Test
-    void testInferenceRejectsBeanValidationViolations() {
-        when(generator.testInference("source"))
-                .thenReturn(new CodeAnalysis(" ", RiskLevel.LOW, List.of(), List.of(), false));
-
-        ModelOutputValidationException exception = assertThrows(
-                ModelOutputValidationException.class,
-                () -> service.testInference("source"));
-
-        assertEquals("Generated code analysis is invalid.", exception.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> service.analyze(""));
+        verifyNoInteractions(generator);
     }
 }

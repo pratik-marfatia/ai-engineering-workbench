@@ -1,4 +1,4 @@
-package com.example.workbench.ai.analysis;
+package com.example.workbench.model;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

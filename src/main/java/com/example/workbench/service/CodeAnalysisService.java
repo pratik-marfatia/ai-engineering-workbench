@@ -1,21 +1,24 @@
-package com.example.workbench.ai.analysis;
+package com.example.workbench.service;
 
-import com.example.workbench.common.exception.ModelOutputValidationException;
+import com.example.workbench.ai.analysis.CodeAnalysisGenerator;
+import com.example.workbench.exception.ModelOutputValidationException;
+import com.example.workbench.model.CodeAnalysis;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import java.util.Set;
+
 import org.springframework.stereotype.Service;
 
 @Service
 public class CodeAnalysisService {
-    private final SpringAiCodeAnalysisGenerator generator;
+    private final CodeAnalysisGenerator generator;
     private final Validator validator;
     private final ObjectMapper objectMapper;
 
     public CodeAnalysisService(
-            SpringAiCodeAnalysisGenerator generator,
+            CodeAnalysisGenerator generator,
             Validator validator,
             ObjectMapper objectMapper) {
         this.generator = generator;
@@ -25,9 +28,8 @@ public class CodeAnalysisService {
 
     public String analyze(String code) {
         try {
-            CodeAnalysis analysis = objectMapper.readValue(
-                    generator.analyze(code), CodeAnalysis.class);
-            return objectMapper.writeValueAsString(validate(analysis));
+            return objectMapper.writeValueAsString(
+                    validate(generator.generate(code)));
         } catch (ModelOutputValidationException exception) {
             throw exception;
         } catch (JsonProcessingException exception) {
@@ -40,7 +42,7 @@ public class CodeAnalysisService {
 
     public CodeAnalysis testInference(String code) {
         try {
-            return validate(generator.testInference(code));
+            return validate(generator.generate(code));
         } catch (ModelOutputValidationException exception) {
             throw exception;
         } catch (RuntimeException exception) {

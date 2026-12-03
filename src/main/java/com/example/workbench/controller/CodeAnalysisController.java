@@ -1,5 +1,7 @@
-package com.example.workbench.ai.analysis;
+package com.example.workbench.controller;
 
+import com.example.workbench.service.CodeAnalysisService;
+import com.example.workbench.model.CodeAnalysis;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -9,13 +11,6 @@ public class CodeAnalysisController {
 
     @Autowired
     private CodeAnalysisService codeAnalysisService;
-
-    private final SpringAiCodeAnalysisGenerator generator;
-
-    public CodeAnalysisController(
-            SpringAiCodeAnalysisGenerator generator) {
-        this.generator = generator;
-    }
 
     @PostMapping
     public String analyze(@RequestBody String sourceCode) {

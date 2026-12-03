@@ -17,3 +17,8 @@ curl.exe -X POST "http://localhost:8080/api/analysis" `
 
 Here, --max-time 300 allows curl to wait for up to five minutes. It does not change Spring AI's internal HTTP client timeout.
 
+5.
+curl.exe -X POST "http://localhost:8080/api/analysis" `
+  -H "Content-Type: text/plain" `
+  --data-raw 'function calculate(x) { return x * 2; }'
+
