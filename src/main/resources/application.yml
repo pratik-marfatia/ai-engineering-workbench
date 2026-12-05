@@ -28,7 +28,7 @@ spring:
       chat:
         completions-path: /v1/chat/completions
         options:
-          model: qwen2.5-coder:1.5b
+          model: ${SPRING_AI_OPENAI_CHAT_OPTIONS_MODEL:qwen2.5-coder:1.5b}
           temperature: 0.2
           max-tokens: 400
     retry:

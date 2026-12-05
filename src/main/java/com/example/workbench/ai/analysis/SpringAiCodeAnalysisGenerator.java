@@ -3,6 +3,7 @@ import com.example.workbench.model.CodeAnalysis;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -10,6 +11,15 @@ import org.springframework.stereotype.Component;
 @Profile("!mock")
 public class SpringAiCodeAnalysisGenerator
         implements CodeAnalysisGenerator {
+
+    @Value("${spring.ai.openai.chat.options.model}")
+    private String model;
+
+    @Value("${spring.ai.openai.chat.options.max-tokens}")
+    private int maxTokens;
+
+    @Value("${spring.ai.openai.chat.options.temperature}")
+    private double temperature;
 
     private final ChatClient chatClient;
 
@@ -62,7 +72,7 @@ public class SpringAiCodeAnalysisGenerator
                     .content();
 //                    .entity(CodeAnalysis.class);
         } finally {
-            System.out.println("Inference duration: "
+            System.out.println("analyze() method: Inference duration: "
                     + (System.currentTimeMillis() - start)
                     + " ms");
         }
@@ -70,7 +80,7 @@ public class SpringAiCodeAnalysisGenerator
     }
 
     public CodeAnalysis testInference(String sourceCode) {
-
+        System.out.println("Inside testInterferene() method.");
         long start = System.currentTimeMillis();
 
         try {
@@ -94,15 +104,15 @@ public class SpringAiCodeAnalysisGenerator
                             """)
                     .user("Analyze this source code:\n" + sourceCode)
                     .options(OpenAiChatOptions.builder()
-                            .model("qwen2.5-coder:1.5b")
-                            .maxTokens(400)
-                            .temperature(0.2)
+                                    .model(model)
+                                    .maxTokens(maxTokens)
+                                    .temperature(temperature)
                             .build())
                     .call()
 //                    .content();
                     .entity(CodeAnalysis.class);
         } finally {
-            System.out.println("Inference duration: "
+            System.out.println("Test() Method: Inference duration: "
                     + (System.currentTimeMillis() - start)
                     + " ms");
         }

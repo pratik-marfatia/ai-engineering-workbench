@@ -14,11 +14,13 @@ public class CodeAnalysisController {
 
     @PostMapping
     public String analyze(@RequestBody String sourceCode) {
+        System.out.println("inside analyze() method.");
         return codeAnalysisService.analyze(sourceCode);
     }
 
     @PostMapping("/test")
     public CodeAnalysis testInference(@RequestBody String sourceCode) {
+        System.out.println("Inside test method.");
         return codeAnalysisService.testInference(sourceCode);
     }
 }
